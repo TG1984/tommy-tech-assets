@@ -1,0 +1,15 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "Today's three parts with a tick each: run 10 min, weights 15 min with today's focus area, stretch 10 min. Sessions done this week against a goal of 5, and the streak of weeks.",
+  "asked": "",
+  "theme": false,
+  "build": "meds",
+  "things": ["running track lanes", "dumbbell plates", "yoga mat", "stopwatch", "training log sheet", "week calendar strip"],
+  "ideas": [
+    {"name": "Three lanes", "body": "three track lanes stacked, deep green ground, white lane lines, lime fill", "holds": "each lane is one part of today and fills when ticked", "detail": "no runners, no numbers on lanes", "own": true, "ground": "#0F3D2E #FFFFFF #C6F24E #1B5A44 dark #0B2A20", "type": "default", "rows": "lane with name, minutes and a tick box at the end", "fit": 5, "calm": false},
+    {"name": "Week plates", "body": "seven round plates in a row, navy ground, orange fill by thirds", "holds": "each plate is a day and fills by parts done, today has a ring", "detail": "no bar, no plate markings", "own": false, "ground": "#14213D #FFFFFF #FF8A3D #26355C dark #0D1629", "type": "rounded", "rows": "name left, minutes grey, tick circle right", "fit": 4, "calm": false},
+    {"name": "Session ring", "body": "one ring in three segments on a warm coral ground with dark ink", "holds": "each third of the ring is one part of today, centre shows parts done", "detail": "no week history in small", "own": false, "ground": "#FF6B57 #1A1A1A #FFFFFF #E2543F dark #3A1611", "type": "rounded", "rows": "short name with a filled or empty dot", "fit": 3, "calm": false},
+    {"name": "Plain log", "body": "white card, ink and grey text, one green for ticks and the week dots", "holds": "rows are today's parts, a dot row shows the week", "detail": "no shapes besides ticks and dots", "own": false, "ground": "#FFFFFF #111111 #1E7B34 #8A8A8E dark #121419", "type": "default", "rows": "name over minutes and focus, tick box right", "fit": 5, "calm": true}
+  ]
+}
