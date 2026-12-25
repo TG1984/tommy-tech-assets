@@ -1,0 +1,19 @@
+{"skill": "fdf2773c.6d73b86b", "harness": "1.1", 
+  "name": "Workout Log",
+  "prompt": "Track my return to working out. Each day I tick off what I have done from my programme: a 10 min run outside, a 15 min workout with 12 kg dumbbells (chest, back, shoulders, arms, core) following BullyJuice on YouTube, and a 10 min stretch following MonikaFit. Five sessions a week, rest days Thursday and Sunday. A day counts when all three are ticked. Show the streak in weeks and the week so far.",
+  "look": {
+    "level": 3,
+    "style": "Plain log",
+    "idea": "What is next today, and how my week stands",
+    "hero": "The next part of today's session, over three ticks and the week as seven dots",
+    "archetype": "headline",
+    "palette": "white card, ink and grey text, one green for ticks and the week dots",
+    "type": "default"
+  },
+  "hosts": [],
+  "location": false,
+  "settings": [],
+  "input": true,
+  "connector": null,
+  "updates": [{ "kind": "clock", "origin": "inferred", "every": 1440 }]
+}
