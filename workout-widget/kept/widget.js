@@ -1,4 +1,4 @@
-// Workout log: run, weights, stretch. Five sessions a week, rest on Thursday and Sunday.
+// Workout log: run, weights, stretch. Five sessions a week at 6:00 (Saturday 7:00), rest on Thursday and Sunday.
 const settingsOf = ctx => ctx.settings ?? Object.fromEntries(Object.entries(widget.settings).map(([key, s]) => [key, s.default]));
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" };
 const DAY = 86400000;
@@ -39,6 +39,8 @@ const PARTS = [
   { id: "stretch", bit: 4, name: "Stretch", min: 10, note: "MonikaFit", icon: "person-simple-tai-chi" },
 ];
 const PLAN = { 1: "Chest and arms", 2: "Back and core", 3: "Shoulders and arms", 5: "Core and posture", 6: "Full body" };
+const START = { 1: 6, 2: 6, 3: 6, 5: 6, 6: 7 };   // the hour each session starts: 6:00 on weekdays, 7:00 on Saturday
+const clock = (hour, ctx) => (ctx.units?.hours === 12 ? (hour % 12 || 12) + (hour < 12 ? " AM" : " PM") : hour + ":00");
 const REST = "Thu and Sun";
 const search = words => "https://www.youtube.com/results?search_query=" + encodeURIComponent(words);
 const videoOf = (part, focus) => (part.id === "weights" ? search("BullyJuice 15 minute dumbbell " + focus.toLowerCase() + " workout") : part.id === "stretch" ? search("MonikaFit 10 minute stretch") : null);
@@ -55,9 +57,10 @@ const read = ctx => {
   const run = streak(w => (w === thisWeek ? hit(w) || undefined : hit(w)), thisWeek);
   const next = PARTS.find(p => !(mask & p.bit)), n = bits(mask), order = ctx.state.order?.day === today ? ctx.state.order.ids : [];
   const ticked = PARTS.filter(p => mask & p.bit), last = ticked.find(p => p.id === order.filter(id => ticked.some(p => p.id === id)).at(-1)) ?? ticked.at(-1);   // the part ticked last, for Undo
-  return { goal, log, today, mask, week, rest, focus, done, run, next, n, all: !next, full, last,
+  const at = START[weekday] !== undefined && !mask ? clock(START[weekday], ctx) : null;   // the start time, until the first tick of the day
+  return { goal, log, today, mask, week, rest, focus, done, run, next, n, all: !next, full, last, at,
     hero: rest ? "Rest day" : next ? next.name + " " + next.min + " min" : "All done",
-    label: rest ? sayDay(today, ctx.locale, { weekday: "long" }) : focus,
+    label: rest ? sayDay(today, ctx.locale, { weekday: "long" }) : at ? focus + " · " + at : focus,
     weekLine: done + " of " + goal + " this week",
     streakLine: run > 0 ? count(run, "week") + " streak" : Math.max(goal - done, 0) + " to go" };
 };
@@ -81,6 +84,7 @@ widget = {
       s.order = { day, ids: a.on ? [...ids, part.id] : ids };
     },
   },
+  // Lock Screen: the small one and the wide one below the time, and the line above it. They show today's parts and the week.
   lockScreen: {
     circular: ctx => { const d = read(ctx); return Gauge({ value: d.n, max: 3, valueLabel: String(d.n), label: "Parts", style: "circularCapacity" }); },
     rectangular: ctx => { const d = read(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
@@ -99,7 +103,7 @@ widget = {
     // small: what is next, the week, one button that ticks it, and Undo
     if (f === "small") {
       return VStack(base,
-        second(d.rest ? d.label : d.next ? "Next up" : "Today", 15, LEFT),
+        second(d.rest ? d.label : d.at ? "Today " + d.at : d.next ? "Next up" : "Today", 15, LEFT),
         t(d.rest ? "Rest day" : d.next ? d.next.name : "All done", 17, "semibold", { ...LEFT, padding: { top: 4 }, accentable: true, color: d.all ? GREEN : INK }),
         second(d.done + " of " + d.goal + " days", 15, { ...LEFT, padding: { top: 4 } }),
         Spacer({ minLength: 8 }),
@@ -138,7 +142,7 @@ widget = {
       HStack({ spacing: 8, width: w }, second("Plan", 15, LEFT), second("Rest " + REST, 15, { fixedSize: true })),
       d.week.filter(day => PLAN[partsOf(day).weekday]).map(day => { const now = day === d.today, color = now ? INK : d.full(day) ? muted : gray;
         return HStack({ spacing: 12, width: w, height: 20 }, t(sayDay(day, ctx.locale, { weekday: "short" }), 13, now ? "semibold" : "regular", { color, width: 36, textAlign: "leading", frameAlign: "leading" }),
-          t(PLAN[partsOf(day).weekday], 13, now ? "semibold" : "regular", { ...LEFT, color }), Icon("check", { font: 17, color: GREEN, label: d.full(day) ? "Done" : "Not done", hidden: !d.full(day) })); }));
+          t(PLAN[partsOf(day).weekday], 13, now ? "semibold" : "regular", { ...LEFT, color }), t(clock(START[partsOf(day).weekday], ctx), 13, now ? "semibold" : "regular", { color, fixedSize: true }), Icon("check", { font: 17, color: GREEN, label: d.full(day) ? "Done" : "Not done", hidden: !d.full(day) })); }));
     const row = h => p => HStack({ spacing: 8, height: h, maxWidth: "infinity" },
       tap(p, HStack({ spacing: 12, height: h, maxWidth: "infinity" }, mark(p, isOn(p)), pair(p.name, p.min + " min · " + p.note, 15, isOn(p) ? { color: muted } : {}))), play(p, true));
     const rows = h => List({ id: "parts", spacing: 0 }, PARTS.map(row(h)));
