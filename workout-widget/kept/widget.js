@@ -14,6 +14,7 @@ const dayOf = (when, zone) => {
 };
 const partsOf = day => { const d = new Date(day * DAY); return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, n: d.getUTCDate(), weekday: d.getUTCDay() }; };
 const sayDay = (day, locale, options = { weekday: "short", month: "short", day: "numeric" }) => formatOf(locale, { ...options, timeZone: "UTC" }).format(new Date(day * DAY));
+const sayIn = n => (n === 0 ? "today" : n === 1 ? "tomorrow" : n === -1 ? "yesterday" : n > 0 ? "in " + n + " days" : -n + " days ago");
 const count = (n, one, many = one + "s") => n + " " + (+n === 1 ? one : many);
 const daysFrom = (first, n) => Array.from({ length: n }, (_, i) => first + i);
 const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d = new Date(now); return { at: new Date(d.getFullYear(), d.getMonth(), d.getDate() + i + 1).getTime() + 1000, state: {} }; });
@@ -42,6 +43,7 @@ const PLAN = { 1: "Chest and arms", 2: "Back and core", 3: "Shoulders and arms",
 const START = { 1: 6, 2: 6, 3: 6, 5: 6, 6: 7 };   // the hour each session starts: 6:00 on weekdays, 7:00 on Saturday
 const clock = (hour, ctx) => (ctx.units?.hours === 12 ? (hour % 12 || 12) + (hour < 12 ? " AM" : " PM") : hour + ":00");
 const REST = "Thu and Sun";
+const FIRST = dayAt(2027, 1, 4);   // day one: Monday 4 January 2027. Ticks before it are practice: they show, and count for no week or streak
 const search = words => "https://www.youtube.com/results?search_query=" + encodeURIComponent(words);
 const videoOf = (part, focus) => (part.id === "weights" ? search("BullyJuice 15 minute dumbbell " + focus.toLowerCase() + " workout") : part.id === "stretch" ? search("MonikaFit 10 minute stretch") : null);
 const bits = mask => (mask & 1) + (mask >> 1 & 1) + (mask >> 2 & 1);
@@ -52,8 +54,10 @@ const read = ctx => {
   const missed = week.find(day => day < today && PLAN[partsOf(day).weekday] && !((log[day] ?? 0) & 2));
   const rest = !PLAN[weekday] && !mask;
   const focus = PLAN[weekday] ?? (missed !== undefined ? PLAN[partsOf(missed).weekday] : "Full body");
-  const done = week.filter(full).length, thisWeek = Math.floor((today + 3) / 7);
-  const hit = w => daysFrom(w * 7 - 3, 7).filter(full).length >= goal;
+  const counted = day => day >= FIRST && full(day), wait = FIRST - today;   // wait: the days until day one
+  const done = week.filter(counted).length, thisWeek = Math.floor((today + 3) / 7);
+  const hit = w => daysFrom(w * 7 - 3, 7).filter(counted).length >= goal;
+  const starts = options => "Starts " + sayDay(FIRST, ctx.locale, options);
   const run = streak(w => (w === thisWeek ? hit(w) || undefined : hit(w)), thisWeek);
   const next = PARTS.find(p => !(mask & p.bit)), n = bits(mask), order = ctx.state.order?.day === today ? ctx.state.order.ids : [];
   const ticked = PARTS.filter(p => mask & p.bit), last = ticked.find(p => p.id === order.filter(id => ticked.some(p => p.id === id)).at(-1)) ?? ticked.at(-1);   // the part ticked last, for Undo
@@ -61,8 +65,10 @@ const read = ctx => {
   return { goal, log, today, mask, week, rest, focus, done, run, next, n, all: !next, full, last, at,
     hero: rest ? "Rest day" : next ? next.name + " " + next.min + " min" : "All done",
     label: rest ? sayDay(today, ctx.locale, { weekday: "long" }) : at ? focus + " · " + at : focus,
-    weekLine: done + " of " + goal + " this week",
-    streakLine: run > 0 ? count(run, "week") + " streak" : Math.max(goal - done, 0) + " to go" };
+    weekLine: wait > 0 ? starts({ weekday: "short", day: "numeric", month: "short" }) : done + " of " + goal + " this week",
+    shortLine: wait > 0 ? starts({ day: "numeric", month: "short" }) : done + " of " + goal + " days",
+    lockLine: wait > 0 ? starts({ day: "numeric", month: "short" }) : done + " of " + goal + " this week",
+    streakLine: wait > 0 ? sayIn(wait) : run > 0 ? count(run, "week") + " streak" : Math.max(goal - done, 0) + " to go" };
 };
 
 widget = {
@@ -90,7 +96,7 @@ widget = {
     rectangular: ctx => { const d = read(ctx); return VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
       Text("Workout", { font: 15, weight: "semibold", lineLimit: 1 }),
       Text(d.rest ? "Rest day" : d.n + " of 3 today", { font: 15, lineLimit: 1 }),
-      Text(d.weekLine, { font: 15, lineLimit: 1, color: "secondary" })); },
+      Text(d.lockLine, { font: 15, lineLimit: 1, color: "secondary" })); },
     inline: ctx => { const d = read(ctx); return Text(d.rest ? "Rest day, " + d.done + "/" + d.goal + " this week" : "Workout " + d.n + " of 3 today"); },
   },
   extraWide: ctx => widget.render(ctx),
@@ -105,7 +111,7 @@ widget = {
       return VStack(base,
         second(d.rest ? d.label : d.at ? "Today " + d.at : d.next ? "Next up" : "Today", 15, LEFT),
         t(d.rest ? "Rest day" : d.next ? d.next.name : "All done", 17, "semibold", { ...LEFT, padding: { top: 4 }, accentable: true, color: d.all ? GREEN : INK }),
-        second(d.done + " of " + d.goal + " days", 15, { ...LEFT, padding: { top: 4 } }),
+        second(d.shortLine, 15, { ...LEFT, padding: { top: 4 } }),
         Spacer({ minLength: 8 }),
         HStack({ spacing: 8, margin: { horizontal: -4 } },
           Button({ action: "tick", args: { id: (d.next ?? PARTS[2]).id, on: true }, hidden: d.all },
