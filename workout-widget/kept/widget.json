@@ -1,8 +1,8 @@
 {
- "skill": "fdf2773c.e5bb2606",
+ "skill": "fdf2773c.54281264",
  "harness": "1.1",
  "name": "Workout Log",
- "prompt": "Track my return to working out. Each day I tick off what I have done from my programme: a 10 min run outside, a 15 min workout with 12 kg dumbbells (chest, back, shoulders, arms, core) following BullyJuice on YouTube, and a 10 min stretch following MonikaFit. Five sessions a week, rest days Thursday and Sunday. I start at 6:00 on weekdays and 7:00 on Saturday. Day one is Monday 4 January 2027: ticks before then are practice and count for no week or streak. A day counts when all three are ticked. Show the streak in weeks and the week so far.",
+ "prompt": "Track my return to working out. Each day I tick off what I have done from my programme: a 10 min run outside, a 10 to 15 min workout following BullyJuice on YouTube (chest and core, back, upper body, abs and arms, full body mobility), and a 10 min stretch following MonikaFit. The play buttons open the videos I picked for each day, and from 17:00 the stretch opens my evening one. Five sessions a week, rest days Thursday and Sunday. I start at 6:00 on weekdays and 7:00 on Saturday. Day one is Monday 4 January 2027: ticks before then are practice and count for no week or streak. A day counts when all three are ticked. Show the streak in weeks and the week so far.",
  "look": {
   "level": 3,
   "style": "Plain log",
